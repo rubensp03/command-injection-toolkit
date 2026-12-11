@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Generador de bypasses de Command Injection: combina operadores, bypass de espacios, barra, ofuscación de comandos, base64, reverse, URL-encode y character shifting con tr.">
+<meta name="color-scheme" content="dark">
+<title>Command Injection · Generador de Bypasses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#gen">Saltar al generador</a>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">&gt;_</div>
+    <div class="brand-text">
+      <strong>Command Injection</strong>
+      <span>Generador de bypasses</span>
+    </div>
+  </div>
+  <nav class="top-nav">
+    <a href="#gen">Combinador</a>
+    <a href="#catalog">Catálogo</a>
+    <a href="#tr">Shifter tr</a>
+    <a href="#tools">Encoders</a>
+  </nav>
+</header>
+
+<main class="content">
+
+  <!-- ===================== INPUT BASE ===================== -->
+  <section class="section" id="input">
+    <div class="input-card card">
+      <div class="field-row three">
+        <div class="field grow">
+          <label for="cmd">Comando a ejecutar</label>
+          <input id="cmd" type="text" value="cat /etc/passwd" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="prefix">Valor base / host <span class="hint">(opcional)</span></label>
+          <input id="prefix" type="text" value="127.0.0.1" spellcheck="false" autocomplete="off" placeholder="p.ej. 127.0.0.1">
+        </div>
+        <div class="field">
+          <label for="os">Shell objetivo</label>
+          <select id="os">
+            <option value="linux" selected>Linux (bash/sh)</option>
+            <option value="cmd">Windows (cmd.exe)</option>
+            <option value="ps">PowerShell</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== COMBINADOR ===================== -->
+  <section class="section" id="gen">
+    <div class="sec-head">
+      <h2>⚡ Combinador</h2>
+      <p class="sec-desc">Activa y mezcla las técnicas. El payload final se actualiza en vivo combinando todo lo seleccionado.</p>
+    </div>
+
+    <div class="combo-grid">
+      <div class="opt card">
+        <label for="opOp">Operador de encadenado</label>
+        <select id="opOp"></select>
+        <p class="opt-note" id="opOpNote"></p>
+      </div>
+
+      <div class="opt card">
+        <label for="opSpace">Bypass de espacios</label>
+        <select id="opSpace"></select>
+        <p class="opt-note" id="opSpaceNote"></p>
+      </div>
+
+      <div class="opt card">
+        <label for="opSlash">Bypass de <code>/</code> (barra)</label>
+        <select id="opSlash"></select>
+        <p class="opt-note" id="opSlashNote"></p>
+      </div>
+
+      <div class="opt card">
+        <label for="opName">Ofuscación del nombre del comando</label>
+        <select id="opName"></select>
+        <p class="opt-note" id="opNameNote"></p>
+      </div>
+
+      <div class="opt card">
+        <label for="opEnc">Encoder / envoltorio</label>
+        <select id="opEnc"></select>
+        <p class="opt-note" id="opEncNote"></p>
+      </div>
+
+      <div class="opt card">
+        <label for="opUrl">URL-encode de salida</label>
+        <select id="opUrl">
+          <option value="none" selected>Ninguno (shell crudo)</option>
+          <option value="url">Parcial (solo lo peligroso)</option>
+          <option value="urlall">Todo byte → %xx</option>
+          <option value="url2">Doble URL-encode</option>
+        </select>
+        <p class="opt-note">Para meterlo en una query/parámetro HTTP.</p>
+      </div>
+    </div>
+
+    <div class="final-wrap">
+      <div class="final-head">
+        <span class="final-label">Payload final</span>
+        <div class="final-actions">
+          <button id="resetBtn" class="ghost-btn">↺ reset técnicas</button>
+        </div>
+      </div>
+      <div id="finalPayload" class="final-payload"></div>
+      <div id="finalBreakdown" class="final-breakdown"></div>
+    </div>
+  </section>
+
+  <!-- ===================== CATÁLOGO ===================== -->
+  <section class="section" id="catalog">
+    <div class="sec-head">
+      <h2>📚 Catálogo de técnicas</h2>
+      <p class="sec-desc">Cada técnica por separado, aplicada a tu comando. Copia la que necesites. Cambia la shell arriba para ver las variantes de cada SO.</p>
+    </div>
+    <div id="catalogOut" class="catalog"></div>
+  </section>
+
+  <!-- ===================== TR SHIFTER ===================== -->
+  <section class="section" id="tr">
+    <div class="sec-head">
+      <h2>🔀 Character Shifter — <code>tr</code></h2>
+      <p class="sec-desc">Genera caracteres bloqueados desplazándolos en la tabla ASCII con <code>tr</code>. Si no puedes teclear <code>X</code>, teclea otro carácter y deja que <code>tr</code> lo convierta. Funciona con un carácter o con una cadena entera, y con cualquier desplazamiento.</p>
+    </div>
+
+    <div class="tr-grid">
+      <div class="card tr-card">
+        <h3>① Un carácter prohibido</h3>
+        <p class="muted small">Introduce el carácter que necesitas y obtén el origen a teclear + el comando <code>tr</code>.</p>
+        <div class="field-row">
+          <div class="field">
+            <label for="trTarget">Carácter objetivo</label>
+            <input id="trTarget" type="text" maxlength="1" value="\" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="trShift">Desplazamiento <span class="hint">(+N / -N)</span></label>
+            <input id="trShift" type="number" value="1" min="-93" max="93" step="1">
+          </div>
+        </div>
+        <div id="trSingleOut" class="tr-out"></div>
+      </div>
+
+      <div class="card tr-card">
+        <h3>② Una cadena entera</h3>
+        <p class="muted small"><code>tr</code> desplaza toda la cadena de golpe. Escribe el texto final que quieres que ejecute la shell.</p>
+        <div class="field-row">
+          <div class="field grow">
+            <label for="trStr">Cadena objetivo</label>
+            <input id="trStr" type="text" value="cat /flag.txt" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="field narrow">
+            <label for="trStrShift">Despl.</label>
+            <input id="trStrShift" type="number" value="1" min="-93" max="93" step="1">
+          </div>
+        </div>
+        <div id="trStringOut" class="tr-out"></div>
+      </div>
+    </div>
+
+    <details class="card tr-explain">
+      <summary>¿Cómo funciona <code>tr 'SET1' 'SET2'</code>? <span class="muted">(abrir)</span></summary>
+      <div class="explain-body">
+        <p><code>tr</code> mapea cada carácter de <code>SET1</code> al de la misma posición en <code>SET2</code>. Para un <strong>desplazamiento +1</strong> se usa el rango imprimible completo:</p>
+        <pre class="code"><code>tr '!-}' '"-~'   # '!'(0x21)…'}'(0x7d) → '"'(0x22)…'~'(0x7e)  = cada char +1</code></pre>
+        <p>Así <code>[</code> (0x5b) se convierte en <code>\</code> (0x5c):</p>
+        <pre class="code"><code>echo $(tr '!-}' '"-~' &lt;&lt;&lt;[)     # imprime  \</code></pre>
+        <p>Para un desplazamiento <strong>+N</strong>: <code>SET1</code> = <code>0x21</code> … <code>0x7e-N</code> &nbsp;y&nbsp; <code>SET2</code> = <code>0x21+N</code> … <code>0x7e</code>. El generador calcula los rangos por ti para cualquier N (también negativo).</p>
+      </div>
+    </details>
+
+    <div class="card ascii-card">
+      <div class="ascii-head">
+        <h3>Tabla ASCII imprimible <span class="muted small">(clic en un carácter para cargarlo)</span></h3>
+        <input id="asciiFilter" type="text" placeholder="filtrar: carácter, dec o hex…" spellcheck="false" autocomplete="off">
+      </div>
+      <div id="asciiTable" class="ascii-table"></div>
+    </div>
+  </section>
+
+  <!-- ===================== ENCODERS ===================== -->
+  <section class="section" id="tools">
+    <div class="sec-head">
+      <h2>🧰 Encoders rápidos</h2>
+      <p class="sec-desc">URL-encode y base64 sueltos para armar payloads a mano.</p>
+    </div>
+    <div class="tools-grid">
+      <div class="card">
+        <h3>URL-encode / decode</h3>
+        <div class="field"><label for="encIn">Texto</label><input id="encIn" type="text" value="127.0.0.1; whoami" spellcheck="false"></div>
+        <div class="tool-rows" id="encOut"></div>
+      </div>
+      <div class="card">
+        <h3>Base64</h3>
+        <div class="field"><label for="b64In">Comando</label><input id="b64In" type="text" value="cat /etc/passwd" spellcheck="false"></div>
+        <div class="tool-rows" id="b64Out"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>Generador para pentesting autorizado, CTFs y estudio. Todo se calcula en tu navegador — nada se envía a ningún servidor.</p>
+    <p class="muted small">Úsalo solo en sistemas donde tengas permiso explícito.</p>
+  </footer>
+
+</main>
+
+<button id="toTop" class="to-top" aria-label="Volver arriba">↑</button>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
